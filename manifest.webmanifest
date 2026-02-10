@@ -1,0 +1,15 @@
+{
+  "name": "Vigiai e Orai",
+  "short_name": "Vigiai e Orai",
+  "description": "Roteiro contemplativo: oração, Lectio Divina com Evangelho do dia, resoluções e práticas de Quaresma.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    { "src": "icon-512.png",          "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

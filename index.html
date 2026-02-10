@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vigiai e Orai</title>
+<meta name="description" content="Roteiro contemplativo: oração, Lectio Divina com Evangelho do dia, resoluções e práticas de Quaresma.">
+<meta name="theme-color" content="#0A0A0A" />
+
+<!-- Manifest PWA -->
+<link rel="manifest" href="./manifest.webmanifest" />
+
+<!-- Ícones (favicon / A2HS / iOS) -->
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vigiai e Orai">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- Tipografias (sem texto solto) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ======================================================
+   TEMA BASE — CONTEMPLATIVO
+====================================================== */
+:root {
+  --bg: #0A0A0A;
+  --card: #111114;
+  --text: #EAE7DE;
+  --muted: #A8A8A8;
+  --gold: #C7A96C;
+  --border: #1C1C1F;
+  --progress-bg: #0F1014;
+}
+
+/* Tema Claro */
+body.theme-light {
+  --bg: #F6F5F0;
+  --card: #FFFFFF;
+  --text: #1B1B1B;
+  --muted: #5C5C5C;
+  --gold: #C7A96C;
+  --border: #E5E3DC;
+  --progress-bg: #EDEBE6;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* Botão de ícone */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; min-width: 44px; padding: 10px 12px;
+}
+.icon-btn .icon { width: 20px; height: 20px; display: block; color: currentColor; }
+
+/* Texto apenas para leitores de tela */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Crimson Pro", serif; line-height: 1.75; }
+
+/* ======================================================
+   TOPO FIXO
+====================================================== */
+.top-nav { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px; }
+.top-nav-inner { max-width: 820px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
+.nav-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.progress { height: 6px; background: var(--progress-bg); border-radius: 999px; overflow: hidden; }
+#progressBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), #DFC58F); transition: width .4s ease; will-change: width; }
+
+/* ======================================================
+   BOTÕES
+====================================================== */
+.btn {
+  min-height: 44px; padding: 12px 18px; border-radius: 12px;
+  background: #141419; border: 1px solid var(--border); color: var(--text);
+  font-weight: 600; cursor: pointer;
+}
+body.theme-light .btn { background: #F2F1EC; }
+.btn.primary { background: var(--gold); color: #000; }
+.btn:hover { filter: brightness(1.05); }
+.btn.primary:hover { filter: saturate(1.1); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 4px rgba(199,169,108,.25); }
+
+/* ======================================================
+   LAYOUT
+====================================================== */
+main { max-width: 820px; margin: auto; padding: 20px 16px 50px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 24px; }
+
+.step { display: none; }
+.step.active { display: block; box-shadow: 0 0 0 1px rgba(199,169,108,.35); }
+.step[aria-hidden="true"] { display: none; }
+
+h1, h2 { font-family: "Cormorant Garamond", serif; color: var(--gold); }
+h1 { text-align: center; margin: 10px 0; }
+h2 { margin-top: 0; }
+h3 { margin-top: 2em; color: var(--gold); }
+p { margin-bottom: 1.4em; }
+
+/* ======================================================
+   GUIA (ON / OFF)
+====================================================== */
+details.guia summary {
+  padding: 10px 12px; border-radius: 10px; background: #121215; cursor: pointer; font-weight: 600; color: var(--gold);
+}
+body.theme-light details.guia summary { background: #F2F1EC; }
+details.guia[open] summary { border: 1px solid var(--border); }
+details.guia { margin-top: 10px; opacity: 0.9; }
+body.guia-off .guia { display: none; }
+
+/* ======================================================
+   EVANGELHO
+====================================================== */
+#evangelhoTexto { font-size: 1.05rem; line-height: 1.9; white-space: pre-wrap; }
+
+/* ======================================================
+   QUARESMA
+====================================================== */
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #141419; color: #A8A8A8; cursor: pointer; }
+body.theme-light .tab-btn { background: #F2F1EC; }
+.tab-btn.active { background: var(--gold); color: #000; }
+.tab[role="tabpanel"] { display: none; }
+.tab.active { display: block; }
+
+textarea {
+  width: 100%; min-height: 140px; background: #080808; border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; color: var(--text); font-size: 1rem;
+}
+body.theme-light textarea { background: #FFFFFF; }
+
+/* ======================================================
+   RODAPÉ (Créditos)
+====================================================== */
+#creditos { text-align: center; padding: 18px 0 26px; opacity: 0.7; font-size: 0.9rem; color: var(--text); }
+
+/* ======================================================
+   MOBILE FINO
+====================================================== */
+@media (max-width: 480px) { main { padding-top: 30px; } }
+
+/* Redução de movimento */
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+  #progressBar { transition: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ======================================================
+     TOPO
+====================================================== -->
+<header class="top-nav">
+  <div class="top-nav-inner">
+    <h1>Vigiai e Orai</h1>
+
+    <div class="nav-buttons">
+      <button class="btn" id="prevBtn" type="button">Anterior</button>
+      <button class="btn primary" id="nextBtn" type="button">Próximo</button>
+      
+      <!-- Botão GUIA (ícone olho / olho-riscado) -->
+      <button class="btn icon-btn" id="toggleGuia" type="button" aria-pressed="true" aria-label="Alternar exibição do guia">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5Zm0 12a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-7.5a3 3 0 1 0 .001 6.001A3 3 0 0 0 12 9Z"/>
+        </svg>
+        <span class="sr-only">Guia</span>
+      </button>
+
+      <!-- Botão TEMA (ícone sol / lua) -->
+      <button class="btn icon-btn" id="toggleTheme" type="button" aria-pressed="false" aria-label="Alternar tema">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 1 0 9.79 9.79Z"/>
+        </svg>
+        <span class="sr-only">Tema</span>
+      </button>
+    </div>
+
+    <div class="progress"><div id="progressBar"></div></div>
+  </div>
+</header>
+
+<!-- ======================================================
+     CONTEÚDO
+====================================================== -->
+<main>
+
+<!-- 1️⃣ ORAÇÃO AO ESPÍRITO SANTO (PORTUGUÊS) -->
+<section class="card step active" data-step="1" aria-hidden="false">
+  <h2>🕊️Oração ao Espírito Santo</h2>
+
+  <p><strong>Vinde, Espírito Santo</strong></p>
+  <p>
+    Vinde, Espírito Santo, enchei os corações dos vossos fiéis e acendei neles o fogo do vosso amor.<br>
+    Enviai, Senhor, o vosso Espírito, e tudo será criado, e renovareis a face da terra.<br>
+    </p>
+  <p>
+    <em>Oremos:</em><br>
+    Ó Deus, que instruístes os corações dos vossos fiéis com a luz do Espírito Santo, fazei que <br>
+    apreciemos retamente todas as coisas segundo o mesmo Espírito e gozemos sempre da sua consolação.<br>
+    Por Cristo, Senhor nosso. Amém.
+  </p>
+
+  <details class="guia"><summary>Disposição interior</summary>
+    <ul><li>Peça luz, docilidade e atenção amorosa.</li></ul>
+  </details>
+</section>
+
+<!-- 2️⃣ PREPARAÇÃO -->
+<section class="card step" data-step="2" aria-hidden="true">
+  <h2>✝️Preparação</h2>
+
+  <p><strong>Oração:</strong><br>“Senhor, coloco-me diante de Ti.”</p>
+  <p><strong>Ato de fé:</strong><br>“Meu Deus, creio que estais aqui presente e Vos adoro.”</p>
+  <p><strong>Pedido de luzes:</strong><br>“Dai-me, Senhor, a graça de Vos conhecer mais, amar mais e seguir mais de perto.”</p>
+
+  <details class="guia"><summary>Como preparar-se</summary>
+    <p>Dispor o corpo, a mente e o coração para a oração:</p>
+    <ul>
+      <li>Respirar, aquietar, entregar.</li>    
+      <li>Silêncio exterior e interior</li>
+      <li>Respiração calma</li>
+      <li>Consciência de estar diante de Deus</li>
+    </ul>
+  </details>
+</section>
+
+<!-- 3️⃣ PECADOR -->
+<section class="card step" data-step="3" aria-hidden="true">
+  <h2>🛐Reconhecimento do Pecador</h2>
+  <p>“Senhor, arrependo-me de Vos ter ofendido, Bondade infinita.”<br>“Reconheço, Senhor, minha pobreza e necessidade da Tua misericórdia.”</p>
+  <details class="guia"><summary>Disposição Interior</summary>
+    <ul><li>Sem excesso de culpa — apenas humildade, simples, serena e verdadeira diante de Deus.</li></ul>
+  </details>
+</section>
+
+<!-- 4️⃣ AVE MARIA (PORTUGUÊS) -->
+<section class="card step" data-step="4" aria-hidden="true">
+  <h2>📿Ave-Maria</h2>
+  <p>Rezar lentamente, com atenção às palavras.<br>Disposição interior para escutar como Maria.</p>
+
+  <p><strong>Ave-Maria</strong></p>
+  <p>
+    Ave, Maria, cheia de graça, o Senhor é convosco, bendita sois vós entre as mulheres,<br>
+    e bendito é o fruto do vosso ventre, Jesus.<br>
+    Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte.<br>
+     Amém.
+  </p>
+</section>
+
+<!-- 5️⃣ LECTIO DIVINA -->
+<section class="card step" data-step="5" aria-hidden="true">
+  <h2>📜Lectio Divina</h2>
+
+  <h3>📖 Leitura</h3>
+  <p>Leitura lenta (2x ou 3x). Entrar na cena com os sentidos:</p>
+  <ul>
+    <li>Ver o ambiente e os personagens</li>
+    <li>Ouvir as palavras de Jesus</li>
+    <li>Tocar, sentir, viver a cena</li>
+  </ul>
+  <p>Escuta, não estudo. Perceber a palavra que toca.</p>
+
+  <h3 id="evangelhoTitulo">Carregando Evangelho...</h3>
+  <p id="evangelhoMeta" aria-live="polite"></p>
+  <div id="evangelhoTexto" aria-live="polite"></div>
+  <button class="btn" id="recarregarEvangelho" type="button">🔔 Recarregar</button>
+
+  <h3>🕯️Meditação — Acolher o sentido</h3>
+  <p>Pergunta única: <strong>“O que isso diz a mim, hoje?”</strong><br>Deixar o texto dialogar com a vida concreta.</p>
+
+  <h3>🙏 Oração — Responder</h3>
+  <p>Conversar com Jesus como amigo. Poucas palavras, verdadeiras.</p>
+
+  <h3>🤍 Contemplatio — Permanecer</h3>
+  <p>Silêncio vivo, atento. Permanecer na presença.<br>Se dispersar, voltar suavemente.</p>
+  <p><em>Regra prática:</em> se o silêncio estiver vivo, permaneça nele. Se não, volte ao texto.</p>
+</section>
+
+<!-- 6️⃣ RESOLUÇÃO -->
+<section class="card step" data-step="6" aria-hidden="true">
+  <h2>🔥Resolução Particular</h2>
+  <p>Transformar a oração em vida concreta:</p>
+  <ul>
+    <li>Escolher algo simples e realizável</li>
+    <li>Oferecer a Deus</li>
+    <li>Pedir a graça de cumpri-la</li>
+    <li>Praticá-la nas situações reais do dia</li>
+  </ul>
+</section>
+
+<!-- 7️⃣ SÚPLICA -->
+<section class="card step" data-step="7" aria-hidden="true">
+  <h2>🙌Súplica</h2>
+  <p>Pedidos que nascem da oração, não da ansiedade.<br>
+     Agradecer! Apresentar alegrias, dores, necessidades.<br>
+     </p>
+</section>
+
+<!-- 8️⃣ PAI-NOSSO (LATIM) -->
+<section class="card step" data-step="8" aria-hidden="true">
+  <h2>✝️Pater Noster<br>(Pai-Nosso em Latim)</h2>
+  <p>Rezar conscientemente como síntese final: entrega, confiança e envio.</p>
+
+  <p><strong>Pater Noster</strong></p>
+  <p>
+    Pater noster, qui es in caelis:<br>
+    sanctificétur nomen tuum;<br>
+    advéniat regnum tuum;<br>
+    fiat volúntas tua,<br>
+    sicut in caelo et in terra.<br>
+    Panem nostrum cotidiánum da nobis hódie;<br>
+    et dimítte nobis débita nostra,<br>
+    sicut et nos dimíttimus debitóribus nostris;<br>
+    et ne nos indúcas in tentatiónem;<br>
+    sed líbera nos a malo.<br>
+    Amen.
+  </p>
+</section>
+
+<!-- 9️⃣ PÓS-ORAÇÃO -->
+<section class="card step" data-step="9" aria-hidden="true">
+  <h2>💒Pós-Oração</h2>
+  <p>Prolongar a oração no dia:</p>
+  <ul>
+    <li>Levar consigo o silêncio</li>
+    <li>Voltar interiormente ao colóquio com Jesus</li>
+    <li>Fazer o “ramalhete espiritual” — guardar a palavra/frase/imagem que mais tocou</li>
+  </ul>
+</section>
+
+<!-- 🔟 QUARESMA -->
+<section class="card step" data-step="10" aria-hidden="true">
+  <h2>💟Quaresma</h2>
+
+  <p style="opacity:.8;font-size:.95rem">
+    As anotações ficam salvas apenas neste dispositivo.
+    <button class="btn" id="limparTudo" type="button" style="margin-left:8px;">Limpar tudo</button>
+  </p>
+
+  <div class="tabs" role="tablist" aria-label="Práticas de Quaresma">
+    <button class="tab-btn active" role="tab" id="tab-penitencia" aria-selected="true" aria-controls="panel-penitencia" data-tab="penitencia" type="button">💜Penitência</button>
+    <button class="tab-btn" role="tab" id="tab-jejum" aria-selected="false" aria-controls="panel-jejum" data-tab="jejum" type="button">🍞❌Jejum</button>
+    <button class="tab-btn" role="tab" id="tab-caridade" aria-selected="false" aria-controls="panel-caridade" data-tab="caridade" type="button">💗Caridade</button>
+  </div>
+
+  <div class="tab active" role="tabpanel" id="panel-penitencia" aria-labelledby="tab-penitencia">
+    <textarea id="txtPenitencia" aria-label="Anotações sobre penitência"></textarea>
+  </div>
+
+  <div class="tab" role="tabpanel" id="panel-jejum" aria-labelledby="tab-jejum">
+    <textarea id="txtJejum" aria-label="Anotações sobre jejum"></textarea>
+  </div>
+
+  <div class="tab" role="tabpanel" id="panel-caridade" aria-labelledby="tab-caridade">
+    <textarea id="txtCaridade" aria-label="Anotações sobre caridade"></textarea>
+  </div>
+
+  <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="btn" id="goHomeBtn" type="button" aria-label="Retornar ao início">⬅️ Retornar ao início</button>
+  </div>
+</section>
+
+</main>
+
+<!-- Créditos -->
+<footer id="creditos">
+  Aplicativo desenvolvido por <strong>Dirceu Soares de Souza</strong>
+</footer>
+
+<!-- ======================================================
+     SCRIPTS
+====================================================== -->
+<script>
+/* Helper: $ por id */
+const $ = (id) => document.getElementById(id);
+
+/* ======================================================
+   NAVEGAÇÃO
+====================================================== */
+const steps = [...document.querySelectorAll(".step")];
+const prevBtn = $("prevBtn");
+const nextBtn = $("nextBtn");
+const progressBar = $("progressBar");
+
+let current = Number(localStorage.getItem("step")) || 1;
+
+function updateNavState() {
+  prevBtn.disabled = current <= 1;
+  nextBtn.disabled = current >= steps.length;
+  steps.forEach((s, idx) => s.setAttribute("aria-hidden", idx !== current - 1));
+}
+
+function showStep(n) {
+  current = Math.max(1, Math.min(n, steps.length));
+  steps.forEach(s => s.classList.remove("active"));
+  const active = steps[current - 1];
+  active.classList.add("active");
+
+  progressBar.style.width = ((current - 1) / (steps.length - 1)) * 100 + "%";
+  localStorage.setItem("step", current);
+  updateNavState();
+
+  const prefersReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: prefersReduce ? "auto" : "smooth" });
+}
+
+prevBtn.onclick = () => showStep(current - 1);
+nextBtn.onclick = () => showStep(current + 1);
+updateNavState();
+
+/* ======================================================
+   GUIA ON/OFF (ícones)
+====================================================== */
+const btnGuia = $("toggleGuia");
+
+const ICONS = {
+  guiaOn:  'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5Zm0 12a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-7.5a3 3 0 1 0 .001 6.001A3 3 0 0 0 12 9Z',
+  guiaOff: 'M2.81 2.81 1.39 4.22l3.1 3.1C2.74 8.62 1.34 10.21 1 12c1.73 4.39 6 7.5 11 7.5 2.03 0 3.93-.5 5.6-1.39l3.18 3.18 1.41-1.41-19.38-19.38ZM12 6.5c1.03 0 2 .25 2.86.69l-1.56 1.56A3 3 0 0 0 9.75 12l-1.6 1.6A4.5 4.5 0 0 1 12 6.5Zm0 13c-5 0-9.27-3.11-11-7.5a12.9 12.9 0 0 1 4.39-5.1l2.03 2.03A6 6 0 0 0 18 12c0 .67-.11 1.31-.32 1.9l2.37 2.37A10.5 10.5 0  0 1 12 19.5Z',
+  moon:    'M21 12.79A9 9 0 1 1 11.21 3a7 7 0 1 0 9.79 9.79Z',
+  sun:     'M6.76 4.84 5.34 3.42 3.92 4.84l1.41 1.41 1.43-1.41Zm10.48 0 1.41-1.42-1.41-1.41-1.41 1.41 1.41 1.42ZM12 5a1 1 0 0 1-1-1V2h2v2a1 1 0 0 1-1 1Zm0 14a1 1 0 0 1 1 1v2h-2v-2a1 1 0 0 1 1-1ZM5 13H2v-2h3v2Zm17 0h-3v-2h3v2Zm-3.66 6.76 1.41 1.41 1.42-1.41-1.42-1.41-1.41 1.41ZM6.76 19.16 5.34 20.58 3.92 19.16l1.41-1.41 1.43 1.41ZM12 8a4 4 0 1 0 .001 8.001A4 4 0 0 0 12 8Z'
+};
+
+function setBtnIcon(button, dPath) {
+  const svg = button.querySelector('svg path'); if (svg) svg.setAttribute('d', dPath);
+}
+function setGuia(mode) {
+  const off = mode === "off";
+  document.body.classList.toggle("guia-off", off);
+  btnGuia.setAttribute("aria-pressed", String(!off));
+  btnGuia.setAttribute("aria-label", off ? "Ativar guia" : "Desativar guia");
+  setBtnIcon(btnGuia, off ? ICONS.guiaOff : ICONS.guiaOn);
+  localStorage.setItem("guia", mode);
+}
+btnGuia.onclick = () => setGuia(document.body.classList.contains("guia-off") ? "on" : "off");
+setGuia(localStorage.getItem("guia") || "on");
+
+/* ======================================================
+   TEMA CLARO/ESCURO (ícones)
+====================================================== */
+const btnTheme = $("toggleTheme");
+function setTheme(mode) {
+  const isLight = mode === 'light';
+  document.body.classList.toggle('theme-light', isLight);
+  btnTheme.setAttribute('aria-pressed', String(isLight));
+  btnTheme.setAttribute('aria-label', isLight ? 'Ativar tema escuro' : 'Ativar tema claro');
+  setBtnIcon(btnTheme, isLight ? ICONS.sun : ICONS.moon);
+  localStorage.setItem('theme', mode);
+}
+btnTheme.onclick = () => setTheme(document.body.classList.contains('theme-light') ? 'dark' : 'light');
+(function initTheme(){
+  const saved = localStorage.getItem('theme');
+  const sys = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  setTheme(saved || sys);
+})();
+</script>
+
+<!-- Evangelho do dia: cache diário + múltiplas fontes -->
+<script>
+/* ======================================================
+   EVANGELHO — Drop-in com cache diário + multi-fontes
+   (compatível com #evangelhoTitulo, #evangelhoMeta, #evangelhoTexto)
+====================================================== */
+const evangelhoTitulo = document.getElementById("evangelhoTitulo");
+const evangelhoMeta   = document.getElementById("evangelhoMeta");
+const evangelhoTexto  = document.getElementById("evangelhoTexto");
+const recarregarEvangelho = document.getElementById("recarregarEvangelho");
+
+/* --- Render / validação --- */
+// --- Utilitário: extrai livro, capítulo e versículos de uma referência ---
+// Exemplos aceitos: "Mt 6,7-15", "Jo 3, 16–18", "Lucas 12,1–5", "Mc 1,1", "1Cor 13,1-13", "1 Cor 11,23-26"
+function parseRef(referencia, textoBruto = "") {
+  const out = { livro: "", capitulo: "", versiculos: "" };
+
+  const norm = (s) => (s || "")
+    .replace(/\u2013|\u2014/g, "–")   // travessão/en dash para "–"
+    .replace(/–/g, "-")               // normaliza para hífen simples
+    .replace(/\s+/g, " ")             // espaços múltiplos
+    .trim();
+
+  let ref = norm(referencia);
+
+  // 1) Tenta extrair diretamente da referência (mais confiável)
+  // - livro pode ter número antes: "1Cor", "2 Sm", "1 Jo", etc.
+  // - capítulo: dígitos antes da vírgula
+  // - versículos: após a vírgula
+  // Capturas: [1]=livro, [2]=capítulo, [3]=versículos
+  const reDireta = /^((?:\d\s*)?[A-Za-zÀ-ú]{1,}\.?(?:\s+[A-Za-zÀ-ú]{1,}\.?)*)\s+(\d+)\s*,\s*([\d\-–,;]+)$/i;
+  let m = ref.match(reDireta);
+  if (m) {
+    out.livro = m[1].replace(/\s+/g, " ").trim();
+    out.capitulo = m[2];
+    out.versiculos = m[3].replace(/–/g, "-");
+    return out;
+  }
+
+  // 2) Algumas APIs mandam livro abreviado + número colado, ex.: "Mt6,7-15"
+  const reColado = /^((?:\d\s*)?[A-Za-zÀ-ú]{1,}\.?(?:\s+[A-Za-zÀ-ú]{1,}\.?)*)(\d+)\s*,\s*([\d\-–,;]+)$/i;
+  m = ref.match(reColado);
+  if (m) {
+    out.livro = m[1].replace(/\s+/g, " ").trim();
+    out.capitulo = m[2];
+    out.versiculos = m[3].replace(/–/g, "-");
+    return out;
+  }
+
+  // 3) Fallback: tenta inferir a partir da primeira linha do texto
+  // Ex.: "Evangelho de Jesus Cristo segundo Mateus 5,1-12"
+  const primeiraLinha = norm((textoBruto || "").split(/\r?\n/)[0] || "");
+  const reNoTexto = /(?:segundo|de|do|da)?\s*([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)\s+(\d+)\s*,\s*([\d\-–,;]+)/i;
+  m = primeiraLinha.match(reNoTexto);
+  if (m) {
+    out.livro = m[1].replace(/\s+/g, " ").trim();
+    out.capitulo = m[2];
+    out.versiculos = m[3].replace(/–/g, "-");
+    return out;
+  }
+
+  // 4) Se nada bater, retorna campos vazios (para não quebrar a UI)
+  return out;
+}
+
+// --- Render: agora incorpora capítulo e versículos (se encontrados) ---
+function renderEvangelho(d) {
+  const { livro, capitulo, versiculos } = parseRef(d.referencia || d.titulo || "", d.texto || "");
+
+  // Monta um título amigável. Se o livro vier vazio, usa o que já tinha.
+  // Ex.: "Mateus 6,7-15" → mostra após o título.
+  const sufixoRef = (capitulo && versiculos)
+    ? ` (${capitulo}:${versiculos})`
+    : ""; // pode trocar para ` (${livro} ${capitulo},${versiculos})` se quiser exibir também o livro aqui
+
+  evangelhoTitulo.textContent =
+    (d.titulo || d.referencia || "Evangelho do dia") + sufixoRef;
+
+  // Se quiser exibir o livro + cap/versículos no meta também:
+  // evangelhoMeta.textContent = d.data || [livro, capitulo && versiculos ? `${capitulo}:${versiculos}` : ""].filter(Boolean).join(" • ");
+
+  evangelhoMeta.textContent = d.data || "";
+  evangelhoTexto.textContent = (d.texto || "").toString().trim();
+
+  // (Opcional) deixar disponíveis globalmente para outros usos (ex.: salvar no localStorage)
+  window.__evangelhoRef = { livro, capitulo, versiculos };
+
+}
+function valido(d) {
+  return d && typeof d === "object" && (d.texto || "").length > 20;
+}
+
+/* --- Mappers para formatos distintos das fontes --- */
+function mapLiturgiaDiaria(src){
+  const ev = src?.evangelho || src?.gospel || src?.leituras?.evangelho;
+  const titulo = ev?.titulo || ev?.head_title || ev?.referencia || src?.evangelhoTitulo;
+  const referencia = ev?.referencia || ev?.head_title;
+  const texto = ev?.texto || ev?.text || src?.evangelhoTexto;
+  const data = src?.data || src?.date || "";
+  return { titulo, referencia, texto, data };
+}
+function mapLDAPI(src){
+  const ev = src?.evangelho;
+  if (!ev?.texto) throw new Error("Sem texto em LD /api");
+  const data = src?.data || "";
+  return { titulo: ev?.titulo, referencia: ev?.referencia, texto: ev.texto, data };
+}
+function mapRailwayV2(src){
+  const ev = Array.isArray(src?.evangelho) ? src.evangelho[0] : src?.evangelho;
+  if (!ev?.texto) throw new Error("Sem texto em Railway v2");
+  const data = src?.data || "";
+  return { titulo: ev?.titulo, referencia: ev?.referencia, texto: ev.texto, data };
+}
+function mapVercelLiturgia(src){
+  const ev = src?.today?.readings?.gospel;
+  const titulo = ev?.head_title || ev?.title || ev?.referencia;
+  const referencia = ev?.head_title || ev?.referencia;
+  const texto = ev?.text || ev?.texto;
+  const data = src?.today?.date || "";
+  return { titulo, referencia, texto, data };
+}
+function mapCancaoNova(src){
+  const ev = src?.evangelho || src?.leituras?.evangelho || src?.gospel;
+  const titulo = ev?.titulo || ev?.title || ev?.referencia;
+  const referencia = ev?.referencia || ev?.title;
+  const texto = ev?.texto || ev?.text;
+  const data = src?.data || src?.date || "";
+  return { titulo, referencia, texto, data };
+}
+
+/* --- Loader com cache diário + tentativas em cascata --- */
+async function obterEvangelhoDoDia(force = false) {
+  if (!evangelhoTitulo || !evangelhoMeta || !evangelhoTexto) return;
+
+  const hoje = new Date();
+  const yyyy = hoje.getFullYear();
+  const mm = String(hoje.getMonth()+1).padStart(2,'0');
+  const dd = String(hoje.getDate()).padStart(2,'0');
+  const key = `ps_oracao_evangelho_${yyyy}-${mm}-${dd}`;
+
+  // 1) Cache do dia
+  let exibiuCache = false;
+  if (!force) {
+    const cache = localStorage.getItem(key);
+    if (cache) {
+      try {
+        const data = JSON.parse(cache);
+        if (valido(data)) {
+          renderEvangelho(data);
+          evangelhoMeta.textContent = 'Exibindo conteúdo salvo para hoje (offline pronto).';
+          exibiuCache = true;
+        }
+      } catch {}
+    }
+  }
+
+  // Estado de carregamento
+  if (!exibiuCache) evangelhoTitulo.textContent = "Carregando Evangelho...";
+  evangelhoTexto.textContent  = "Buscando leitura do dia…";
+  evangelhoTexto.setAttribute("aria-busy", "true");
+  evangelhoMeta.textContent = 'Atualizando Evangelho do dia…';
+
+  // 2) Tentativas em cascata
+  const tentativas = [
+    async () => { const r = await fetch('https://liturgiadiaria.site/api', {cache:'no-store'}); return mapLDAPI(await r.json()); },
+    async () => { const r = await fetch('https://liturgiadiaria.site/', {cache:'no-store'}); return mapLiturgiaDiaria(await r.json()); },
+    async () => { const r = await fetch('https://liturgia.up.railway.app/v2/', {cache:'no-store'}); return mapRailwayV2(await r.json()); },
+    async () => { const r = await fetch('https://liturgia.up.railway.app/', {cache:'no-store'}); return mapLiturgiaDiaria(await r.json()); },
+    async () => { const r = await fetch('https://api-liturgia-diaria.vercel.app/', {cache:'no-store'}); return mapVercelLiturgia(await r.json()); },
+    async () => { const r = await fetch('https://liturgia.cancaonova.com/pb/json/', {cache:'no-store'}); return mapCancaoNova(await r.json()); },
+  ];
+
+  // 3) Executa tentativas
+  for (const tentar of tentativas) {
+    try {
+      const d = await tentar();
+      if (valido(d)) {
+        localStorage.setItem(key, JSON.stringify(d));
+        renderEvangelho(d);
+        evangelhoTexto.removeAttribute("aria-busy");
+        evangelhoMeta.textContent = 'Conteúdo atualizado hoje (pronto para uso offline).';
+        return;
+      }
+    } catch (e) {
+      console.warn("[Evangelho] Fonte falhou:", e?.message || e);
+    }
+  }
+
+  // 4) Falhou tudo → manter cache (se houver) e informar
+  evangelhoTexto.removeAttribute("aria-busy");
+  if (!exibiuCache) {
+    evangelhoTitulo.textContent = "Evangelho do dia";
+    evangelhoTexto.textContent = "Não foi possível carregar agora. Verifique sua conexão e tente novamente.";
+  }
+  evangelhoMeta.textContent = 'Não foi possível atualizar online agora. Exibindo cache (se houver).';
+}
+
+// Botão "Recarregar"
+recarregarEvangelho?.addEventListener('click', () => obterEvangelhoDoDia(true));
+
+// Inicialização + recarga automática após a meia-noite
+obterEvangelhoDoDia();
+(function scheduleNextReload() {
+  const now = new Date();
+  const next = new Date(now);
+  // 00:00:02 do próximo dia
+  next.setHours(24, 0, 2, 0);
+  const ms = next - now;
+  setTimeout(() => { obterEvangelhoDoDia(); scheduleNextReload(); }, ms);
+})();
+</script>
+
+<!-- Quaresma autosave, tabs, home e Service Worker -->
+<script>
+/* ======================================================
+   QUARESMA AUTOSAVE
+====================================================== */
+["txtPenitencia", "txtJejum", "txtCaridade"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = localStorage.getItem(id) || "";
+  el.oninput = () => localStorage.setItem(id, el.value);
+});
+
+/* Botão Limpar Tudo */
+const limparTudo = document.getElementById("limparTudo");
+if (limparTudo) {
+  limparTudo.onclick = () => {
+    ["txtPenitencia", "txtJejum", "txtCaridade", "step", "guia", "theme"]
+      .forEach(k => localStorage.removeItem(k));
+    const p = document.getElementById("txtPenitencia");
+    const j = document.getElementById("txtJejum");
+    const c = document.getElementById("txtCaridade");
+    if (p) p.value = "";
+    if (j) j.value = "";
+    if (c) c.value = "";
+    showStep(1);
+    setGuia("on");
+    setTheme("dark");
+  };
+}
+
+/* ======================================================
+   TABS ACESSÍVEIS
+====================================================== */
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function activateTab(btn) {
+  tabs.forEach(t => {
+    const selected = t === btn;
+    t.classList.toggle("active", selected);
+    t.setAttribute("aria-selected", String(selected));
+    const panel = document.getElementById(`panel-${t.dataset.tab}`);
+    if (panel) panel.classList.toggle("active", selected);
+  });
+}
+tabs.forEach((t, idx) => {
+  t.addEventListener("click", () => activateTab(t));
+  t.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      const next = tabs[(idx + dir + tabs.length) % tabs.length];
+      next.focus();
+      activateTab(next);
+    }
+  });
+});
+
+/* ======================================================
+   BOTÃO: RETORNAR AO INÍCIO
+====================================================== */
+const goHomeBtn = document.getElementById("goHomeBtn");
+if (goHomeBtn) goHomeBtn.onclick = () => showStep(1);
+
+/* ======================================================
+   REGISTRO DO SERVICE WORKER (um único registro)
+====================================================== */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(reg => console.info("[SW] registrado:", reg.scope))
+      .catch(err => console.error("[SW] falha ao registrar:", err));
+  });
+}
+
+/* ======================================================
+   INICIALIZAÇÃO
+====================================================== */
+showStep(current);
+</script>
+
+</body>
+</html>
